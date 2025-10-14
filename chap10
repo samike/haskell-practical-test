@@ -1,0 +1,191 @@
+-- HC10: Type Classes Combined Tasks
+
+import Data.List (sort)
+
+-----------------------------------
+-- HC10T1: ShowSimple
+-----------------------------------
+class ShowSimple a where
+    showSimple :: a -> String
+
+data PaymentMethod = Cash | CreditCard | PayPal | BankTransfer
+    deriving (Eq, Show)
+
+instance ShowSimple PaymentMethod where
+    showSimple Cash         = "Cash Payment"
+    showSimple CreditCard   = "Credit Card Payment"
+    showSimple PayPal       = "PayPal Payment"
+    showSimple BankTransfer = "Bank Transfer Payment"
+
+-----------------------------------
+-- HC10T2: Summable
+-----------------------------------
+class Summable a where
+    sumUp :: [a] -> a
+
+instance Summable Int where
+    sumUp []     = 0
+    sumUp (x:xs) = x + sumUp xs
+
+-----------------------------------
+-- HC10T3: Comparable
+-----------------------------------
+class Comparable a where
+    compareWith :: a -> a -> Ordering
+
+data Blockchain = Blockchain
+    { bcName        :: String
+    , blockHeight :: Int
+    } deriving (Show)
+
+instance Comparable Blockchain where
+    compareWith b1 b2
+        | blockHeight b1 < blockHeight b2 = LT
+        | blockHeight b1 > blockHeight b2 = GT
+        | otherwise                       = EQ
+
+-----------------------------------
+-- HC10T4: Box Eq
+-----------------------------------
+data Box a = Box a deriving (Show)
+
+instance (Eq a) => Eq (Box a) where
+    (Box x) == (Box y) = x == y
+
+-----------------------------------
+-- HC10T5: ShowDetailed
+-----------------------------------
+class ShowDetailed a where
+    showDetailed :: a -> String
+
+data User = User
+    { username :: String
+    , age      :: Int
+    , email    :: String
+    } deriving (Show, Eq)
+
+instance ShowDetailed User where
+    showDetailed (User uname uage uemail) =
+        "User Profile:\n" ++
+        "  Username: " ++ uname ++ "\n" ++
+        "  Age: " ++ show uage ++ "\n" ++
+        "  Email: " ++ uemail
+
+-----------------------------------
+-- HC10T6: Mutual Recursion Eq for Blockchain
+-----------------------------------
+instance Eq Blockchain where
+    (==) b1 b2 = not (b1 /= b2)
+    (/=) b1 b2 = (bcName b1 /= bcName b2) || (blockHeight b1 /= blockHeight b2)
+
+-----------------------------------
+-- HC10T7: Convertible
+-----------------------------------
+class Convertible a b where
+    convert :: a -> b
+
+instance Convertible PaymentMethod String where
+    convert Cash         = "Payment by Cash"
+    convert CreditCard   = "Payment by Credit Card"
+    convert PayPal       = "Payment by PayPal"
+    convert BankTransfer = "Payment by Bank Transfer"
+
+-----------------------------------
+-- HC10T8: AdvancedEq Subclass
+-----------------------------------
+class Eq a => AdvancedEq a where
+    compareEquality :: a -> a -> Bool
+
+instance AdvancedEq User where
+    compareEquality u1 u2 = u1 == u2
+
+-----------------------------------
+-- HC10T9: MinMax
+-----------------------------------
+class MinMax a where
+    minValue :: a
+    maxValue :: a
+
+instance MinMax Int where
+    minValue = minBound :: Int
+    maxValue = maxBound :: Int
+
+-----------------------------------
+-- HC10T10: sortContainers
+-----------------------------------
+data Container = Container
+    { containerId :: Int
+    , content     :: String
+    } deriving (Show, Eq, Ord)
+
+sortContainers :: Ord a => [a] -> [a]
+sortContainers = sort
+
+-----------------------------------
+-- Main function to run all tests downward
+-----------------------------------
+main :: IO ()
+main = do
+    putStrLn "------ HC10T1: ShowSimple ------"
+    putStrLn $ showSimple Cash
+    putStrLn $ showSimple CreditCard
+    putStrLn $ showSimple PayPal
+    putStrLn $ showSimple BankTransfer
+
+    putStrLn "\n------ HC10T2: Summable ------"
+    let numbers :: [Int]
+        numbers = [10,20,30,40,50]
+    putStrLn $ "List: " ++ show numbers
+    putStrLn $ "Sum: " ++ show (sumUp numbers)
+
+    putStrLn "\n------ HC10T3: Comparable ------"
+    let chain1 = Blockchain "Bitcoin" 900000
+        chain2 = Blockchain "Ethereum" 850000
+        chain3 = Blockchain "Solana" 900000
+    putStrLn $ "chain1 vs chain2: " ++ show (compareWith chain1 chain2)
+    putStrLn $ "chain2 vs chain3: " ++ show (compareWith chain2 chain3)
+    putStrLn $ "chain1 vs chain3: " ++ show (compareWith chain1 chain3)
+
+    putStrLn "\n------ HC10T4: Box Eq ------"
+    let box1 = Box 42
+        box2 = Box 42
+        box3 = Box 99
+    putStrLn $ "box1 == box2 → " ++ show (box1 == box2)
+    putStrLn $ "box1 == box3 → " ++ show (box1 == box3)
+
+    putStrLn "\n------ HC10T5: ShowDetailed ------"
+    let user1 = User "Alice" 25 "alice@example.com"
+        user2 = User "Bob" 30 "bob@example.com"
+    putStrLn $ showDetailed user1
+    putStrLn ""
+    putStrLn $ showDetailed user2
+
+    putStrLn "\n------ HC10T6: Mutual Recursion Eq for Blockchain ------"
+    putStrLn $ "chain1 == chain2 → " ++ show (chain1 == chain2)
+    putStrLn $ "chain1 /= chain2 → " ++ show (chain1 /= chain2)
+    putStrLn $ "chain1 == chain3 → " ++ show (chain1 == chain3)
+    putStrLn $ "chain1 /= chain3 → " ++ show (chain1 /= chain3)
+
+    putStrLn "\n------ HC10T7: Convertible ------"
+    putStrLn $ convert Cash
+    putStrLn $ convert CreditCard
+    putStrLn $ convert PayPal
+    putStrLn $ convert BankTransfer
+
+    putStrLn "\n------ HC10T8: AdvancedEq Subclass ------"
+    putStrLn $ "compareEquality user1 user2 → " ++ show (compareEquality user1 user2)
+    putStrLn $ "compareEquality user1 user1 → " ++ show (compareEquality user1 user1)
+
+    putStrLn "\n------ HC10T9: MinMax ------"
+    putStrLn $ "Min Int: " ++ show (minValue :: Int)
+    putStrLn $ "Max Int: " ++ show (maxValue :: Int)
+
+    putStrLn "\n------ HC10T10: sortContainers ------"
+    let containers = [ Container 3 "Apples"
+                     , Container 1 "Bananas"
+                     , Container 2 "Cherries"
+                     ]
+    putStrLn "Before sorting:"
+    print containers
+    putStrLn "After sorting:"
+    print (sortContainers containers)
